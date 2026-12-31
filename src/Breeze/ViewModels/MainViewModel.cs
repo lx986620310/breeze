@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -355,11 +356,24 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         string? exe = Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exe)) return;
+
+        string args = string.Empty;
+        string hostName = Path.GetFileName(exe);
+        if (hostName.Equals("dotnet.exe", StringComparison.OrdinalIgnoreCase) ||
+            hostName.Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            // Running via the dotnet host: the elevated restart must include the app DLL.
+            string dll = Path.Combine(AppContext.BaseDirectory, "Breeze.dll");
+            if (!File.Exists(dll)) return;
+            args = $"\"{dll}\"";
+        }
+
         try
         {
             Process.Start(new ProcessStartInfo
             {
                 FileName = exe,
+                Arguments = args,
                 UseShellExecute = true,
                 Verb = "runas"
             });
