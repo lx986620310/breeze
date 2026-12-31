@@ -23,6 +23,8 @@ public sealed class ChannelViewModel : INotifyPropertyChanged
     public bool IsPump => _info.Kind == ChannelKind.Pump;
     public string KindLabel => IsPump ? "水泵" : "风扇";
     public int MinDuty => (int)Math.Ceiling(_info.MinSoftwareValue);
+    public bool HasHardwareFloor => !IsPump && MinDuty > 0;
+    public string HardwareFloorText => HasHardwareFloor ? $"硬件最低 {MinDuty}%" : string.Empty;
 
     public double Duty
     {
